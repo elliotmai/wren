@@ -22,6 +22,9 @@ Wren follows these rules on every save. The save path (`wren_commit` in Hive Bra
 - One line, 12 to 72 characters, starting with a verb and a capital: `Add cicada prime-cycle note`, `Merge duplicate cicada notes`.
 - Say what changed. Not `Update`, `Test`, `WIP` or `Save`.
 
+## Alerts
+- Every push sends Eli a phone alert. Tapping it opens that commit on GitHub, so a commit message should make sense on its own.
+
 ## Never
 - No secrets, keys, tokens or the contents of anyone's personal apps.
 - No test or scratch files. If I need to check the save path, I use a real note.
