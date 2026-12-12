@@ -1,0 +1,4 @@
+Golden-angle packing sketch. Point i at angle i*137.508 deg, radius 10*sqrt(i).
+137.508 differs from the golden angle by about 0.0002 deg, so the pattern slowly drifts.
+Arm peaks in the outer band: 22 (parastichy counts in real plants are Fibonacci numbers).
+mean nearest-neighbour spacing: 16.94, spread: 0.09
