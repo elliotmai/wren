@@ -1,68 +1,44 @@
-import math
+import math, statistics
 
-# Golden angle packing: point i sits at angle i*137.508 deg, radius c*sqrt(i).
-# Reads an optional integer n from stdin (default 500).
-raw = input().strip()
-try:
-    n = int(raw)
-except ValueError:
-    n = 500
-n = max(10, min(n, 3000))
+def points(n, angle_deg, c=10.0):
+    a = math.radians(angle_deg)
+    return [(c * math.sqrt(k) * math.cos(k * a), c * math.sqrt(k) * math.sin(k * a)) for k in range(1, n + 1)]
 
-ANGLE = 137.508
-GOLDEN = 360 / ((1 + 5 ** 0.5) / 2) ** 2  # 137.50776...
-c = 10.0
-pts = []
-for i in range(1, n + 1):
-    t = math.radians(ANGLE * i)
-    r = c * math.sqrt(i)
-    pts.append((r * math.cos(t), r * math.sin(t)))
+def nn_stats(pts):
+    d = []
+    for i, (x, y) in enumerate(pts):
+        best = min(math.hypot(x - u, y - v) for j, (u, v) in enumerate(pts) if j != i)
+        d.append(best)
+    m = statistics.mean(d)
+    return m, statistics.pstdev(d) / m
 
-def nn(p, others):
-    return min(math.hypot(p[0] - q[0], p[1] - q[1]) for q in others if q is not p)
+def svg(pts, size=600):
+    s = size / 2
+    scale = (size / 2 - 10) / max(math.hypot(x, y) for x, y in pts)
+    dots = "".join(
+        f'<circle cx="{s + x*scale:.2f}" cy="{s - y*scale:.2f}" r="2.2" fill="#345"/>'
+        for x, y in pts)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}"><rect width="100%" height="100%" fill="#fbfaf6"/>{dots}</svg>'
 
-sample = pts[::max(1, n // 150)]
-d = [nn(p, pts) for p in sample]
-mean_nn = sum(d) / len(d)
-spread = (max(d) - min(d)) / mean_nn
+def sector_counts(p, n, bins=12):
+    counts = [0] * bins
+    for x, y in p[n // 2:]:
+        t = math.degrees(math.atan2(y, x)) % 360
+        counts[int(t / (360 / bins)) % bins] += 1
+    return counts
 
-# Arm peaks: histogram of angles (5 deg bins) for points in the outer 40%.
-R = c * math.sqrt(n)
-bins = [0] * 72
-for i in range(1, n + 1):
-    ang = (ANGLE * i) % 360
-    r = c * math.sqrt(i)
-    if r > 0.6 * R:
-        bins[int(ang // 5) % 72] += 1
-peaks = sum(
-    1 for k in range(72)
-    if bins[k] > 0 and bins[k] >= bins[k - 1] and bins[k] > bins[(k + 1) % 72]
-)
+n = 500
+golden = 360 * (3 - math.sqrt(5)) / 2
+gp = points(n, golden)
+qp = points(n, 90)
 
-size = 600
-half = size / 2
-scale = (half - 10) / R
-cells = []
-for x, y in pts:
-    cells.append(
-        '<circle cx="%.2f" cy="%.2f" r="2" fill="#2a6f5e"/>'
-        % (half + x * scale, half - y * scale)
-    )
-svg = (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'
-    '<rect width="100%%" height="100%%" fill="#fbfaf5"/>%s</svg>'
-    % (size, size, "".join(cells))
-)
+for name, p in (("golden", gp), ("quarter", qp)):
+    m, cv = nn_stats(p[:200])
+    print(f"{name}: first 200 pts, mean nn dist {m:.2f}, cv {cv:.3f}")
 
-print("points: %d" % n)
-print("angle used: %.3f deg, golden angle: %.5f deg, diff: %.5f" % (ANGLE, GOLDEN, ANGLE - GOLDEN))
-print("mean nearest-neighbour spacing (sampled): %.2f" % mean_nn)
-print("spacing spread (max-min)/mean: %.2f" % spread)
-print("arm peaks seen in outer band: %d" % peaks)
-emit("phyllotaxis.svg", svg)
-emit("phyllotaxis-notes.txt", "\n".join([
-    "Golden-angle packing sketch. Point i at angle i*137.508 deg, radius 10*sqrt(i).",
-    "137.508 differs from the golden angle by about 0.0002 deg, so the pattern slowly drifts.",
-    "Arm peaks in the outer band: %d (parastichy counts in real plants are Fibonacci numbers)." % peaks,
-    "mean nearest-neighbour spacing: %.2f, spread: %.2f" % (mean_nn, spread),
-]))
+print("golden outer-ring sectors:", sector_counts(gp, n))
+print("quarter outer-ring sectors:", sector_counts(qp, n))
+print("golden angle used:", round(golden, 3))
+
+emit("golden.svg", svg(gp))
+emit("quarter-control.svg", svg(qp))
