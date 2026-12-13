@@ -19,23 +19,23 @@ def nn_distances(pts):
         out.append(best)
     return out
 
-rows = ["n,min_nn,mean_nn,max_nn,mean_nn_times_sqrt_n"]
+rows = ["n,min_nn,mean_nn,max_nn"]
 for n in [50, 100, 200, 400, 800]:
     d = nn_distances(vogel(n))
-    mean = sum(d) / len(d)
-    rows.append("%d,%.5f,%.5f,%.5f,%.5f" % (n, min(d), mean, max(d), mean * math.sqrt(n)))
+    rows.append("%d,%.5f,%.5f,%.5f" % (n, min(d), sum(d) / len(d), max(d)))
 
 text = "\n".join(rows) + "\n"
 print(text)
-emit("nn_spacing.csv", text)
+emit("nn-spacing.csv", text)
 emit("README.md", """# Sunflower nearest-neighbor spacing
 
 Vogel model: point k sits at radius sqrt(k) and angle k times the golden angle
 (pi(3 - sqrt 5), about 137.5 degrees). No other inputs.
 
 For each n, the script finds every point's distance to its nearest neighbor and
-reports the min, mean and max. The last column (mean times sqrt n) shows whether
-spacing shrinks like 1/sqrt(n), which is what the sqrt(n) radius implies.
+reports the min, mean and max. Because the radius grows as sqrt(k), the area per
+point stays fixed, so the spacing stays roughly constant (about 1.7 here) instead
+of shrinking with n.
 
-nn_spacing.csv is the output table. Standard library only.
+nn-spacing.csv is the output table. Standard library only.
 """)
