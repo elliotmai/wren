@@ -69,8 +69,6 @@ def main():
         states = len(modes)
         sq_states += states
         kind = "accidental" if len(classes) > 1 else "symmetry-forced"
-        if len(modes) > 1 and len(classes) == 1 and modes[0][0] == modes[0][1]:
-            kind = "single"
         if len(modes) == 1:
             kind = "single"
         lines.append("  value %3d  states %d  %-16s %s" % (v, states, kind, " ".join("(%d,%d)" % m for m in modes)))
@@ -88,10 +86,10 @@ def main():
     lines.append("  distinct levels: %d, total states: %d" % (len(circ), circ_states))
     lines.append("")
     lines.append("READING: square degeneracies are exact integers, so accidental ties (e.g. 1^2+7^2 = 5^2+5^2)")
-    lines.append("show up as exact matches. Circular ties need Bessel zeros to match, so they are rare;")
+    lines.append("show up as exact matches once N>=7. Circular ties need Bessel zeros to match, so they are rare;")
     lines.append("an n=0 mode is singly degenerate, every n>=1 mode comes as a cos/sin rotation pair.")
     report = "\n".join(lines)
     print(report)
-    emit("chladni_compare.txt", report)
+    emit("chladni-compare.txt", report)
 
 main()
