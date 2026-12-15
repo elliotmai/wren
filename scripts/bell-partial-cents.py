@@ -28,9 +28,13 @@ def nearest_just(r):
             best = (name, jc, diff)
     return best
 
-# Input lines: "label ratio", e.g. "prime 2"
+# Input lines: "label ratio", e.g. "prime 2"; stops at end of input.
 notes = []
-for line in iter(input, ""):
+while True:
+    try:
+        line = input()
+    except EOFError:
+        break
     parts = line.split()
     if len(parts) == 2:
         notes.append((parts[0], float(parts[1])))
