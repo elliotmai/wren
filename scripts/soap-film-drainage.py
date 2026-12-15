@@ -41,12 +41,12 @@ for t, h in pts[::len(pts)//10]:
 
 late = [(t, h) for t, h in pts if t >= 0.1 * t_end and t > 0]
 s = slope([math.log10(t) for t, _ in late], [math.log10(h) for _, h in late])
-print(f"\nlate-time log-log slope of h vs t: {s:.4f}  (law predicts -0.5)")
+print(f"\nlate-time log-log slope of h vs t (t >= 10): {s:.4f}  (law predicts -0.5)")
 
 # Early times: h is still near h0, so the slope is close to zero.
-early = [(t, h) for t, h in pts if 0 < t <= 0.1]
+early = [(t, h) for t, h in pts if 0 < t <= 1.0]
 s_early = slope([math.log10(t) for t, _ in early], [math.log10(h) for _, h in early])
-print(f"early-time slope (t <= 0.1): {s_early:.4f}")
+print(f"early-time slope (t <= 1): {s_early:.4f}")
 
 # Plot: log10 h against log10 t, with the exact curve as a line.
 W, H, pad = 480, 360, 50
