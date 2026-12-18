@@ -1,47 +1,42 @@
 import math
 
-# Sketch of the Burton-Cabrera-Frank screw-dislocation spiral.
-# Simplified assumption: critical radius r_c = gamma/sigma (normalized units),
-# and adjacent spiral turns sit about 2*r_c apart. The full 1951 treatment
-# is more detailed; this only shows the trend and the shape.
+# Sketch of step spacing around a screw dislocation (Burton-Cabrera-Frank style).
+# Each turn of the spiral is one monolayer step. The spacing grows slightly with
+# radius here (parameter a), so the sketch is a qualitative picture, not a fit.
 
-GAMMA = 1.0
-TURNS = 4
-SIGMAS = [0.05, 0.1, 0.2, 0.4]
+turns = 6
+per_turn = 120
+s = 1.0      # base spacing between successive turns (arbitrary units)
+a = 0.04     # small growth of spacing with radius (illustrative only)
 
+def r_at(t):
+    # radius after t turns
+    return s * (t + a * t * t)
 
-def spacing(sigma):
-    return 2.0 * GAMMA / sigma
+pts = []
+for i in range(turns * per_turn + 1):
+    t = i / per_turn
+    r = r_at(t)
+    th = 2 * math.pi * t
+    pts.append((r * math.cos(th), r * math.sin(th)))
 
+maxr = r_at(turns)
+scale = 260.0 / maxr
+coords = []
+for x, y in pts:
+    coords.append("%.2f,%.2f" % (300 + x * scale, 300 - y * scale))
 
-def spiral(lam, turns=TURNS, n=300):
-    a = lam / (2 * math.pi)  # Archimedean spiral r = a*theta
-    pts = []
-    for i in range(n + 1):
-        th = turns * 2 * math.pi * i / n
-        r = a * th
-        pts.append((r * math.cos(th), r * math.sin(th)))
-    return pts
+svg = []
+svg.append('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">')
+svg.append('<rect width="600" height="600" fill="#fbfbf7"/>')
+svg.append('<polyline fill="none" stroke="#1d3b5a" stroke-width="2" points="%s"/>' % " ".join(coords))
+svg.append('<circle cx="300" cy="300" r="4" fill="#b03a2e"/>')
+svg.append('<text x="10" y="590" font-size="13" font-family="sans-serif">screw dislocation at center; each turn = one step (sketch)</text>')
+svg.append('</svg>')
+emit("spiral.svg", "\n".join(svg))
 
-
-print("sigma  spacing  spacing*sigma")
-for s in SIGMAS:
-    lam = spacing(s)
-    print(f"{s:5.2f}  {lam:7.2f}  {lam * s:6.2f}")
-
-# Common scale so panels can be compared directly.
-rmax = max(max(math.hypot(x, y) for x, y in spiral(spacing(s))) for s in SIGMAS)
-scale = 95.0 / rmax
-
-parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="460" height="460" viewBox="0 0 460 460">',
-         '<rect width="460" height="460" fill="#fdfdf8"/>']
-for k, s in enumerate(SIGMAS):
-    cx = 115 + (k % 2) * 230
-    cy = 115 + (k // 2) * 230
-    pts = " ".join(f"{cx + x * scale:.1f},{cy + y * scale:.1f}" for x, y in spiral(spacing(s)))
-    parts.append(f'<polyline points="{pts}" fill="none" stroke="#2a4d69" stroke-width="1.5"/>')
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#c0392b"/>')
-    parts.append(f'<text x="{cx - 100}" y="{cy - 98}" font-family="sans-serif" font-size="13">sigma = {s}  spacing = {spacing(s):.0f}</text>')
-parts.append('</svg>')
-
-emit("bcf_spiral.svg", "\n".join(parts))
+print("turns:", turns, "base spacing:", s, "growth a:", a)
+for k in range(turns):
+    r0 = r_at(k)
+    r1 = r_at(k + 1)
+    print("turn %d->%d: radius %.3f -> %.3f, spacing %.3f" % (k, k + 1, r0, r1, r1 - r0))
