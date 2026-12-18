@@ -1,6 +1,6 @@
 import math
 
-GOLDEN = 360 * (3 - math.sqrt(5))  # golden angle in degrees, about 137.5078
+GOLDEN = 360 * (3 - math.sqrt(5)) / 2  # golden angle in degrees, about 137.5078
 
 def convergents(x, n=8):
     out, h0, h1, k0, k1 = [], 0, 1, 1, 0
