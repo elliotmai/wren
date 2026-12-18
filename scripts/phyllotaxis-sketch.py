@@ -1,44 +1,47 @@
 import math
+import collections
 
-GOLDEN = 360 * (3 - math.sqrt(5)) / 2  # golden angle in degrees, about 137.5078
+# Vogel model: seed i sits at radius c*sqrt(i), angle i * golden angle.
+N = 500
+R = 300.0
+c = R / math.sqrt(N)
+GA = math.pi * (3 - math.sqrt(5))  # about 137.5 degrees
 
-def convergents(x, n=8):
-    out, h0, h1, k0, k1 = [], 0, 1, 1, 0
-    for _ in range(n):
-        a = math.floor(x)
-        h0, h1 = h1, a * h1 + h0
-        k0, k1 = k1, a * k1 + k0
-        out.append((h1, k1))
-        if x - a < 1e-12:
-            break
-        x = 1 / (x - a)
-    return out
+pts = []
+for i in range(N):
+    r = c * math.sqrt(i)
+    t = i * GA
+    pts.append((r * math.cos(t), r * math.sin(t), r))
 
-def seeds(n, div, c=10.0):
-    pts = []
-    for i in range(n):
-        r = c * math.sqrt(i)
-        t = math.radians(div * i)
-        pts.append((r * math.cos(t), r * math.sin(t), i))
-    return pts
+# Contact check: for seeds well inside the head, find the 6 nearest
+# neighbours and record how far apart their indices are. Neighbours on the
+# same parastichy differ by a Fibonacci-like index step.
+counts = collections.Counter()
+for i in range(N):
+    xi, yi, ri = pts[i]
+    if ri > 0.7 * R:
+        continue
+    near = []
+    for j in range(N):
+        if j == i:
+            continue
+        xj, yj, _ = pts[j]
+        near.append((math.hypot(xi - xj, yi - yj), j))
+    near.sort()
+    for _, j in near[:6]:
+        counts[abs(j - i)] += 1
 
-N = 300
-pts = seeds(N, GOLDEN)
-R = 10 * math.sqrt(N) + 15
-svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-R} {-R} {2*R} {2*R+60}" width="700">',
-       '<rect x="%d" y="%d" width="%d" height="%d" fill="white"/>' % (-R, -R, 2*R, 2*R+60)]
-for x, y, i in pts:
-    hue = (i * 0.618034) % 1.0
-    rad = 6 if i < 12 else 4.5
-    col = f"hsl({int(hue*360)},60%,45%)"
-    svg.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rad}" fill="{col}"/>')
-svg.append(f'<text x="{-R+8}" y="{R+30}" font-size="12" font-family="sans-serif">golden angle {GOLDEN:.4f} deg, N={N}. Big dots (i&lt;12): rule not yet settled.</text>')
-svg.append('</svg>')
-emit("sunflower_golden.svg", "\n".join(svg))
+print("index steps between nearest neighbours (step: count), inner seeds:")
+for step, k in sorted(counts.items(), key=lambda kv: -kv[1])[:10]:
+    print(step, k)
 
-print(f"golden angle = {GOLDEN:.4f} deg")
-print("divergence(deg)  convergent denominators of a/360")
-for div in [137.5078, 137.3, 137.0, 138.0, 140.0, 144.0]:
-    cv = convergents(div / 360.0, 6)
-    print(f"{div:8.4f}        " + " ".join(str(q) for _, q in cv))
-print("Rule holds near golden angle and large enough N to show the pair. Off golden, or at small N, the count is not Fibonacci.")
+# SVG picture: seeds coloured by index so the spirals show as bands.
+parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="-320 -320 640 640">',
+         '<rect x="-320" y="-320" width="640" height="640" fill="#fbfaf6"/>']
+for i, (x, y, _) in enumerate(pts):
+    rr = int(127 + 120 * math.sin(i * 0.031))
+    gg = int(127 + 120 * math.sin(i * 0.017 + 2))
+    bb = int(127 + 120 * math.sin(i * 0.023 + 4))
+    parts.append('<circle cx="%.2f" cy="%.2f" r="4" fill="#%02x%02x%02x"/>' % (x, y, rr, gg, bb))
+parts.append('</svg>')
+emit("phyllotaxis.svg", "\n".join(parts))
