@@ -1,0 +1,10 @@
+Vogel model: r = c*sqrt(n), theta = n*137.508 deg
+For each N: the signed index offsets of the 6 nearest neighbors
+of one point (60% of the way out). Pairs of nearby Fibonacci-like
+offsets on opposite sides are the visible parastichy numbers.
+
+N=100  offsets=[-21, -13, -8, 13, 21, 34]  +side=[13, 21, 34]  -side=[8, 13, 21]
+N=300  offsets=[-55, -34, -21, 21, 34, 55]  +side=[21, 34, 55]  -side=[21, 34, 55]
+N=700  offsets=[-89, -55, -34, 34, 55, 89]  +side=[34, 55, 89]  -side=[34, 55, 89]
+N=1500  offsets=[-89, -55, -34, 55, 89, 144]  +side=[55, 89, 144]  -side=[34, 55, 89]
+N=3000  offsets=[-144, -89, -55, 55, 89, 144]  +side=[55, 89, 144]  -side=[55, 89, 144]
