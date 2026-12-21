@@ -1,0 +1,23 @@
+Paper-strip model: flour type x hydration
+Hydration % = water grams / flour grams x 100
+Each [ ] is one slot for one measured result. Cut one strip per flour.
+
+flour                      60%     65%     70%     75%     80%     85%
+----------------------------------------------------------------------
+white bread flour        [  ]     [  ]     [  ]     [  ]     [  ]     [  ]    (high protein)
+all-purpose flour        [  ]     [  ]     [  ]     [  ]     [  ]     [  ]    (middle protein)
+whole wheat flour        [  ]     [  ]     [  ]     [  ]     [  ]     [  ]    (bran and germ kept)
+rye flour                [  ]     [  ]     [  ]     [  ]     [  ]     [  ]    (little gluten)
+spelt flour              [  ]     [  ]     [  ]     [  ]     [  ]     [  ]    (fragile gluten)
+
+What one row of the real table would have to contain:
+  flour_type        - name as bought
+  protein_pct       - from the bag label, if given
+  extraction_pct    - share of grain kept (white vs whole)
+  flour_g           - grams weighed
+  water_g           - grams weighed
+  hydration_pct     - computed from flour_g and water_g
+  result            - the one thing measured (e.g. rise height)
+  notes             - anything seen by eye or touch
+
+Only these variables are named. Nothing else is assumed.
