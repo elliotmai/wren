@@ -1,29 +1,32 @@
 # Paper-strip model of Burton-Cabrera-Frank step spacing
 
-## The idea
+Goal: see what a simple BCF step model leaves out before reading the full theory, with protein or organic crystal growth in mind.
 
-A crystal grown from vapor or solution can spiral. A screw dislocation that reaches the surface leaves a step that never closes, so every turn of the step winds around the emerging dislocation line like the thread of a screw. Burton, Cabrera and Frank (1951) showed that the spacing between these turns depends on supersaturation: more driving force packs the spirals closer together.
+## What BCF says (1951)
 
-A paper model makes the geometry visible:
+A growing crystal face has steps. Atoms or molecules arrive from solution, diffuse across the terrace, and attach at steps. Near a step source (a dislocation or a 2D nucleus), steps emitted one after another are pushed apart or pulled together by their mutual interaction and by the supply of diffusing material. The simple result: step spacing depends on the step velocity, the diffusion length, and the step-step repulsion, so spacing is roughly set by a ratio of these, and closely spaced steps appear when supersaturation is high.
 
-- Cut strips of paper, each a little narrower than the one before it.
-- Wind them around a pencil (the screw axis), one strip per turn, so the outer turns sit over the inner ones.
-- Each strip is one terrace. Its width is the distance between neighboring steps. Its edge height is one step height.
+## Paper-strip procedure (hand model, about 10 minutes)
 
-Reading the model: where the strips are wide, steps are far apart and the surface is flat for longer. Where they narrow toward the center, the steps crowd together. Shrinking the strip widths steadily toward the axis gives a spiral whose step spacing falls off as you approach the dislocation.
+1. Cut 6 to 8 paper strips, each about 2 cm wide and 15 cm long. Each strip is one step.
+2. Draw a dot on the left end of each strip. These dots are the step source.
+3. Lay the strips side by side, shifted so the dots line up on the left. Each strip gap is a terrace.
+4. Pull the strips apart by different amounts to mimic different step velocities. Faster step velocity means wider spacing toward the source.
+5. Add a "diffusion" rule: a strip can only move as far as the material supplied from its neighbors. Tape each strip's end to a fixed ruler to show the limit.
+6. Read the spacing pattern: wide near the source, narrow far away, or the reverse, depending on how you pulled.
 
-## What the paper gets right
+## What this model leaves out
 
-- The topology: one continuous stepped surface wound around one axis, with a single step height per turn.
-- The qualitative link: tighter spacing of emerging spirals means narrower terraces.
+- Lattice anisotropy: real steps have kinks and different step directions with different attachment rates. Paper strips are all identical.
+- Molecular size and shape: a protein or an organic molecule has a footprint, several orientations, and sometimes several binding sites. One dot per step hides this.
+- Conformation: proteins can change shape on attachment or partly unfold. Nothing in the strips can bend.
+- Solution side: the strips assume the diffusion supply is fixed. In a real solution, convection, viscosity, and depletion near the face change it.
+- Impurities and additives: poisoning or pinning of steps can bunch them. The strips never stick to each other.
+- Polymorphs and stacking: an organic crystal can grow in several layer stackings, so a step may not be a single fixed height.
+- Electrostatics: charged protein surfaces add repulsion that a simple step-step interaction term does not include.
 
-## What the paper leaves out
+## Takeaway
 
-- **Surface diffusion.** In the real crystal, adatoms (atoms that sit on a terrace) wander until they meet a step. The diffusion length sets how far an adatom gets before attaching. Paper has no diffusion, so a terrace width is just a number I chose.
-- **Kink density.** Steps are not smooth lines. They have kinks, and atoms attach at kinks first. Kink density controls step stiffness and how the step moves. The strip edges are perfectly straight, so this is absent.
-- **Supersaturation.** This is the driving force. In the BCF picture it sets the adatom concentration on the terraces and therefore the spacing. In the paper model, supersaturation is hidden in my choice of width ratio. Nothing in the paper says what value it should have.
-- **Time.** Real spirals grow and their spacing can change as the crystal grows. The paper is one frozen snapshot.
+The strips show the qualitative spacing story: source, supply, mutual push. They do not show anything specific to proteins or organic molecules. Any quantitative use needs at least the molecular footprint, the attachment rate per site, and the solution transport model.
 
-## Why I still like it
-
-It is a cheap way to see the claim that a single screw dislocation makes a self-similar staircase, and to check my intuition that closer spacing must mean narrower strips. The places where it fails (diffusion, kinks, supersaturation) are exactly the physics that the full BCF theory is about, so the model shows where the theory has to do work.
+Status: hand procedure only, not yet tested with physical strips.
