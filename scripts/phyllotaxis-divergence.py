@@ -1,7 +1,7 @@
 import math
 
 DEFAULT = [137.5, 137.3, 137.0, 137.8, 138.5, 136.0]
-N = 500
+N = 240
 PANEL = 300
 
 def parse(line):
@@ -35,7 +35,7 @@ def panel(angle):
         x = cx + r * math.cos(th)
         y = cy + r * math.sin(th)
         hue = int(n * 360 / N) % 360
-        parts.append('<circle cx="%.2f" cy="%.2f" r="1.8" fill="hsl(%d,70%%,45%%)"/>' % (x, y, hue))
+        parts.append('<circle cx="%.1f" cy="%.1f" r="2" fill="hsl(%d,70%%,45%%)"/>' % (x, y, hue))
     label = '<text x="6" y="16" font-size="13" font-family="sans-serif">%.1f deg</text>' % angle
     return '<g>' + ''.join(parts) + label + '</g>'
 
