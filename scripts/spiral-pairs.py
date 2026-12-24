@@ -1,27 +1,32 @@
-import math, collections
+import math
 
-N = 400
-GOLD = (math.sqrt(5) - 1) / 2
-CASES = [("golden 1-1/phi", 1 - GOLD), ("8/21", 8 / 21), ("21/55", 21 / 55), ("55/144", 55 / 144)]
+PHI = (1 + 5 ** 0.5) / 2
+FIB = {1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233}
 
-def points(t):
-    out = []
-    for i in range(N):
-        r = math.sqrt(i + 0.5)
-        a = 2 * math.pi * t * i
-        out.append((r * math.cos(a), r * math.sin(a)))
-    return out
+def place(alpha, n):
+    # Vogel/phyllotaxis: point i at radius sqrt(i), angle 2*pi*alpha*i
+    return [(math.sqrt(i) * math.cos(2 * math.pi * alpha * i),
+             math.sqrt(i) * math.sin(2 * math.pi * alpha * i)) for i in range(n)]
 
-def visible_pairs(t):
-    P = points(t)
-    hist = collections.Counter()
-    for i in range(N // 4, 3 * N // 4):
-        xi, yi = P[i]
-        near = sorted((math.hypot(P[j][0] - xi, P[j][1] - yi), j) for j in range(N) if j != i)[:6]
-        for _, j in near:
-            hist[abs(j - i)] += 1
-    return hist.most_common(4)
+def mutual_knn_pairs(pts, k=6):
+    n = len(pts)
+    knn = []
+    for i, (x, y) in enumerate(pts):
+        d = sorted((((x - u) ** 2 + (y - v) ** 2), j) for j, (u, v) in enumerate(pts) if j != i)
+        knn.append({j for _, j in d[:k]})
+    pairs = set()
+    for i in range(n):
+        for j in knn[i]:
+            if i in knn[j]:
+                pairs.add((min(i, j), max(i, j)))
+    return pairs
 
-for name, t in CASES:
-    top = visible_pairs(t)
-    print(name, "turns=%.6f" % t, "top neighbor offsets:", top)
+def summarize(label, alpha, n=400):
+    pairs = mutual_knn_pairs(place(alpha, n))
+    fib = sum(1 for i, j in pairs if (j - i) in FIB)
+    return f"{label}: pairs={len(pairs)} fib_gap={fib}"
+
+golden_alpha = 1 / PHI ** 2   # golden angle as a turn fraction (~137.508 deg)
+approx_alpha = 89 / 233       # rational approximant of the same turn fraction
+
+print(summarize("golden", golden_alpha) + "; " + summarize("89/233", approx_alpha))
