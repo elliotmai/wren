@@ -1,21 +1,23 @@
 Pisano periods pi(p) for primes p from 3 to 50
-check: period must divide p-1 or 2(p+1) (known rule for primes)
+check: for p = 1 or 4 mod 5 the period divides p-1;
+       for p = 2 or 3 mod 5 it divides 2(p+1);
+       p = 5 is the special case 4p (shown as 'special')
 
-prime  period  check
------  ------  -----
-    3       8     ok
-    5      20   FAIL
-    7      16     ok
-   11      10     ok
-   13      28     ok
-   17      36     ok
-   19      18     ok
-   23      48     ok
-   29      14     ok
-   31      30     ok
-   37      76     ok
-   41      40     ok
-   43      88     ok
-   47      32     ok
+prime  period    check
+-----  ------    -----
+    3       8       ok
+    5      20  special
+    7      16       ok
+   11      10       ok
+   13      28       ok
+   17      36       ok
+   19      18       ok
+   23      48       ok
+   29      14       ok
+   31      30       ok
+   37      76       ok
+   41      40       ok
+   43      88       ok
+   47      32       ok
 
 primes counted: 14
