@@ -1,0 +1,21 @@
+Pisano periods pi(p) for primes p from 3 to 50
+check: period must divide p-1 or 2(p+1) (known rule for primes)
+
+prime  period  check
+-----  ------  -----
+    3       8     ok
+    5      20   FAIL
+    7      16     ok
+   11      10     ok
+   13      28     ok
+   17      36     ok
+   19      18     ok
+   23      48     ok
+   29      14     ok
+   31      30     ok
+   37      76     ok
+   41      40     ok
+   43      88     ok
+   47      32     ok
+
+primes counted: 14
