@@ -1,0 +1,11 @@
+Brood period T vs predator periods 2..12 (window 1200 years)
+T   mean_collisions  worst_predator  note
+12  19.12            50.00           
+13  17.59            46.00           prime
+14  16.25            42.50           
+15  15.30            40.00           
+16  14.34            37.50           
+17  13.38            35.00           prime
+18  12.62            33.00           
+
+Mean collisions per predator: lower means fewer overlaps.
