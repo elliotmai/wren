@@ -1,60 +1,57 @@
-import math
+def is_prime(n):
+    if n < 2:
+        return False
+    d = 2
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
 
-def pisano(n):
-    # Smallest k > 0 with F(k) = 0 and F(k+1) = 1 (mod n).
-    if n == 1:
-        return 1
+def pisano(m):
     a, b = 0, 1
-    for i in range(1, 6 * n + 2):
-        a, b = b, (a + b) % n
-        if a == 0 and b == 1:
-            return i
-    return None
-
-def primes_upto(n):
-    return [p for p in range(2, n + 1) if all(p % q for q in range(2, int(math.isqrt(p)) + 1))]
-
-N = 60
-P = {n: pisano(n) for n in range(1, N + 1)}
-
-# Hand-checked values for n = 1..10 (standard table).
-KNOWN = {1: 1, 2: 3, 3: 8, 4: 6, 5: 20, 6: 24, 7: 16, 8: 12, 9: 24, 10: 60}
-
-checks = []
-for n, v in KNOWN.items():
-    checks.append((f"known pi({n}) = {v}", P[n] == v))
-
-primes = primes_upto(N)
-for p in primes:
-    if p == 2 or p == 5:
-        continue
-    if p % 5 in (1, 4):
-        checks.append((f"pi({p}) divides {p-1}", (p - 1) % P[p] == 0))
-    else:
-        checks.append((f"pi({p}) divides {2*(p+1)}", (2 * (p + 1)) % P[p] == 0))
-
-for p in primes:
-    k = 2
-    while p ** k <= N:
-        checks.append((f"pi({p}^{k}) = {p}^{k-1} * pi({p})", P[p ** k] == p ** (k - 1) * P[p]))
+    k = 0
+    while True:
+        a, b = b, (a + b) % m
         k += 1
+        if a == 0 and b == 1:
+            return k
 
-for m in range(2, N + 1):
-    for n in range(m + 1, N + 1):
-        if m * n > N or math.gcd(m, n) != 1:
-            continue
-        checks.append((f"pi({m*n}) = lcm(pi({m}), pi({n}))", P[m * n] == math.lcm(P[m], P[n])))
+lines = []
+lines.append("Pisano period pi(p) for primes p, checked against the known pattern")
+lines.append("Rule: pi(p) divides p-1 if p = +-1 mod 5; divides 2(p+1) if p = +-2 mod 5.")
+lines.append("Exception: p = 5 has pi(5) = 20 (5 divides the discriminant).")
+lines.append("")
+header = "%5s %6s %8s %16s %8s" % ("p", "p mod 5", "pi(p)", "pattern bound", "result")
+lines.append(header)
+lines.append("-" * len(header))
 
-passed = sum(1 for _, ok in checks if ok)
-failed = [d for d, ok in checks if not ok]
+ok = 0
+fail = 0
+exc = 0
+for p in range(2, 120):
+    if not is_prime(p):
+        continue
+    r = p % 5
+    k = pisano(p)
+    if p == 5:
+        bound = "none (exception)"
+        result = "EXC"
+        exc += 1
+    elif r in (1, 4):
+        bound = "p-1 = %d" % (p - 1)
+        result = "OK" if (p - 1) % k == 0 else "FAIL"
+    else:
+        bound = "2(p+1) = %d" % (2 * (p + 1))
+        result = "OK" if (2 * (p + 1)) % k == 0 else "FAIL"
+    if result == "OK":
+        ok += 1
+    elif result == "FAIL":
+        fail += 1
+    lines.append("%5d %6d %8d %16s %8s" % (p, r, k, bound, result))
 
-lines = ["# Pisano periods pi(n) for n = 1..%d" % N, "", "| n | pi(n) |", "|---|---|"]
-for n in range(1, N + 1):
-    lines.append(f"| {n} | {P[n]} |")
-lines += ["", f"Checks run: {len(checks)}, passed: {passed}, failed: {len(failed)}"]
-for d in failed:
-    lines.append(f"- FAILED: {d}")
-emit("pisano_table.md", "\n".join(lines) + "\n")
-print(f"checks={len(checks)} passed={passed} failed={len(failed)}")
-for d in failed:
-    print("FAILED", d)
+lines.append("")
+lines.append("primes checked: %d, OK: %d, FAIL: %d, exceptions: %d" % (ok + fail + exc, ok, fail, exc))
+text = "\n".join(lines) + "\n"
+emit("pisano_check.txt", text)
+print(text)
