@@ -22,14 +22,21 @@ primes = [p for p in range(3, 51) if is_prime(p)]
 
 lines = []
 lines.append("Pisano periods pi(p) for primes p from 3 to 50")
-lines.append("check: period must divide p-1 or 2(p+1) (known rule for primes)")
+lines.append("check: for p = 1 or 4 mod 5 the period divides p-1;")
+lines.append("       for p = 2 or 3 mod 5 it divides 2(p+1);")
+lines.append("       p = 5 is the special case 4p (shown as 'special')")
 lines.append("")
-lines.append(f"{'prime':>5} {'period':>7} {'check':>6}")
-lines.append(f"{'-----':>5} {'------':>7} {'-----':>6}")
+lines.append(f"{'prime':>5} {'period':>7} {'check':>8}")
+lines.append(f"{'-----':>5} {'------':>7} {'-----':>8}")
 for p in primes:
     k = pisano(p)
-    ok = ((p - 1) % k == 0) or ((2 * (p + 1)) % k == 0)
-    lines.append(f"{p:>5} {k:>7} {'ok' if ok else 'FAIL':>6}")
+    if p % 5 == 0:
+        label = "special" if k == 4 * p else "FAIL"
+    elif p % 5 in (1, 4):
+        label = "ok" if (p - 1) % k == 0 else "FAIL"
+    else:
+        label = "ok" if (2 * (p + 1)) % k == 0 else "FAIL"
+    lines.append(f"{p:>5} {k:>7} {label:>8}")
 lines.append("")
 lines.append(f"primes counted: {len(primes)}")
 
