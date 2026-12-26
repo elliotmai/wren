@@ -1,44 +1,33 @@
-def is_prime(n):
-    if n < 2:
-        return False
-    d = 2
-    while d * d <= n:
-        if n % d == 0:
-            return False
-        d += 1
-    return True
+from fractions import Fraction
 
-def pisano(n):
-    # period of Fibonacci numbers mod n: count steps until the pair (0, 1) returns
-    a, b = 0, 1
-    k = 0
+def primes_upto(n):
+    return [k for k in range(2, n + 1) if all(k % d for d in range(2, int(k ** 0.5) + 1))]
+
+def pisano(m):
+    # smallest k > 0 with F(k) = 0 and F(k+1) = 1 (mod m)
+    a, b, k = 0, 1, 0
     while True:
-        a, b = b, (a + b) % n
+        a, b = b, (a + b) % m
         k += 1
         if a == 0 and b == 1:
             return k
 
-primes = [p for p in range(3, 51) if is_prime(p)]
-
 lines = []
-lines.append("Pisano periods pi(p) for primes p from 3 to 50")
-lines.append("check: for p = 1 or 4 mod 5 the period divides p-1;")
-lines.append("       for p = 2 or 3 mod 5 it divides 2(p+1);")
-lines.append("       p = 5 is the special case 4p (shown as 'special')")
+lines.append("Pisano period pi(p) for primes p up to 50")
+lines.append("Ratio A = pi(p) / (p-1).  Ratio B = pi(p) / (2(p+1)).")
 lines.append("")
-lines.append(f"{'prime':>5} {'period':>7} {'check':>8}")
-lines.append(f"{'-----':>5} {'------':>7} {'-----':>8}")
-for p in primes:
-    k = pisano(p)
-    if p % 5 == 0:
-        label = "special" if k == 4 * p else "FAIL"
-    elif p % 5 in (1, 4):
-        label = "ok" if (p - 1) % k == 0 else "FAIL"
-    else:
-        label = "ok" if (2 * (p + 1)) % k == 0 else "FAIL"
-    lines.append(f"{p:>5} {k:>7} {label:>8}")
+lines.append("p    pi(p)  p-1  A (exact)  2(p+1)  B (exact)")
+for p in primes_upto(50):
+    t = pisano(p)
+    d1 = p - 1
+    d2 = 2 * (p + 1)
+    A = Fraction(t, d1) if d1 else None
+    B = Fraction(t, d2)
+    a_txt = str(A) if A is not None else "n/a"
+    lines.append(f"{p:<4} {t:<6} {d1:<4} {a_txt:<11} {d2:<7} {str(B)}")
 lines.append("")
-lines.append(f"primes counted: {len(primes)}")
-
-emit("pisano_table.txt", "\n".join(lines) + "\n")
-print("\n".join(lines))
+lines.append("Check by hand: F(0..) mod p, stop when the pair (0,1) comes back.")
+lines.append("Example p=5: 0,1,1,2,3,0,3,3,1,4,0,4,4,3,2,0,2,2,4,1,0,1 -> period 20.")
+text = "\n".join(lines) + "\n"
+emit("pisano_primes.txt", text)
+print(text)
