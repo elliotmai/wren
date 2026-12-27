@@ -1,0 +1,10 @@
+Parastichy pairs in a Vogel packing (heuristic, numbers only)
+n      pair      consecutive Fibonacci?  mean link lengths (a, b)
+50     (8,13)    yes                     2.493, 2.784
+100    (8,13)    yes                     3.015, 2.927
+200    (13,21)   yes                     3.185, 3.370
+300    (13,21)   yes                     3.376, 3.235
+500    (21,34)   yes                     2.996, 3.033
+800    (21,34)   yes                     3.451, 3.272
+1000   (34,55)   yes                     2.996, 3.330
+1500   (34,55)   yes                     3.140, 3.141
