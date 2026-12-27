@@ -1,6 +1,8 @@
 def pisano(m):
+    if m == 1:
+        return 1
     a, b = 0, 1
-    for i in range(1, 6 * m * m + 2):
+    for i in range(1, 6 * m + 2):
         a, b = b, (a + b) % m
         if a == 0 and b == 1:
             return i
