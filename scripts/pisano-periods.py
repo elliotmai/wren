@@ -1,17 +1,18 @@
 def pisano(n):
-    # Period of Fibonacci numbers modulo n: the first k > 0 where (F_k, F_k+1) mod n returns to (0, 1)
-    if n == 1:
-        return 1
-    a, b = 0, 1
+    # Iterate the pair (F(k) mod n, F(k+1) mod n) from (0, 1) until it returns to (0, 1).
+    # The number of steps taken is the Pisano period pi(n).
+    a, b = 0, 1 % n
     k = 0
     while True:
         a, b = b, (a + b) % n
         k += 1
-        if a == 0 and b == 1:
+        if a == 0 and b == 1 % n:
             return k
 
-lines = ["n pisano_period"]
-for n in range(1, 201):
-    lines.append(f"{n} {pisano(n)}")
-emit("pisano_periods.txt", "\n".join(lines) + "\n")
-print(f"tabulated n=1..200; pi(2)={pisano(2)}, pi(10)={pisano(10)}, pi(200)={pisano(200)}")
+rows = ["n,pisano_period"]
+for n in range(2, 61):
+    rows.append(f"{n},{pisano(n)}")
+
+text = "\n".join(rows) + "\n"
+print(text)
+emit("pisano_periods.csv", text)
