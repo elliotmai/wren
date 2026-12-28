@@ -1,69 +1,43 @@
 import math
-import statistics
 
-GOLDEN = math.pi * (3 - math.sqrt(5))  # golden angle, about 137.508 degrees
+# Vogel model: point i sits at radius c*sqrt(i), angle i*golden angle.
+GA = math.pi * (3 - math.sqrt(5))
+FIB = {1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233}
 
+def points(n):
+    return [(math.sqrt(i) * math.cos(i * GA), math.sqrt(i) * math.sin(i * GA)) for i in range(n)]
 
-def spiral(n, angle, c=1.0):
-    # Vogel model: point k sits at radius c*sqrt(k), turned k*angle
-    return [(c * math.sqrt(k) * math.cos(k * angle),
-             c * math.sqrt(k) * math.sin(k * angle)) for k in range(1, n + 1)]
+def nearest_offsets(n):
+    p = points(n)
+    offs = {}
+    for i in range(n):
+        best, bj = None, None
+        xi, yi = p[i]
+        for j in range(n):
+            if j == i:
+                continue
+            d = (p[j][0] - xi) ** 2 + (p[j][1] - yi) ** 2
+            if best is None or d < best:
+                best, bj = d, j
+        off = abs(i - bj)
+        offs[off] = offs.get(off, 0) + 1
+    return offs
 
+for n in (100, 300, 800):
+    offs = nearest_offsets(n)
+    total = sum(offs.values())
+    fib = sum(v for k, v in offs.items() if k in FIB)
+    top = sorted(offs.items(), key=lambda kv: -kv[1])[:6]
+    print(f"n={n}: nearest-neighbor index offsets that are Fibonacci: {fib}/{total} ({100*fib/total:.1f}%)")
+    print("  most common offsets:", top)
 
-def nn_dists(pts):
-    out = []
-    for i, (x, y) in enumerate(pts):
-        best = float("inf")
-        for j, (u, v) in enumerate(pts):
-            if i != j:
-                d = math.hypot(x - u, y - v)
-                if d < best:
-                    best = d
-        out.append(best)
-    return out
-
-
-def summary(label, pts):
-    d = nn_dists(pts)
-    bulk = d[len(d) // 4:]  # skip the crowded center and check the outer bulk
-    mean = statistics.mean(bulk)
-    return (label, min(bulk), mean, max(bulk), statistics.pstdev(bulk) / mean)
-
-
-def svg(pts):
-    size = 600
-    r = max(math.hypot(x, y) for x, y in pts) + 1
-    s = size / (2 * r)
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">' % (size, size),
-             '<rect width="100%" height="100%" fill="#fbfaf6"/>']
-    for k, (x, y) in enumerate(pts, start=1):
-        cx = size / 2 + x * s
-        cy = size / 2 + y * s
-        parts.append('<circle cx="%.2f" cy="%.2f" r="%.2f" fill="hsl(%d,70%%,45%%)"/>'
-                     % (cx, cy, 2 + 3 * s * math.sqrt(k) / r, int((k * 137.508) % 360)))
-    parts.append("</svg>")
-    return "\n".join(parts)
-
-
-def main():
-    try:
-        n = int(input().strip())
-    except Exception:
-        n = 300
-    n = max(20, min(n, 600))  # keep the O(n^2) check quick
-
-    rows = [
-        summary("golden 137.508 deg", spiral(n, GOLDEN)),
-        summary("half turn 180 deg", spiral(n, math.pi)),
-        summary("third turn 120 deg", spiral(n, 2 * math.pi / 3)),
-    ]
-    print("n = %d points; nearest-neighbor distance over the outer 3/4" % n)
-    print("%-20s %8s %8s %8s %8s" % ("angle", "min", "mean", "max", "cv"))
-    for label, lo, mean, hi, cv in rows:
-        print("%-20s %8.3f %8.3f %8.3f %8.3f" % (label, lo, mean, hi, cv))
-    print("A low cv means evenly spaced packing; the golden row should show the lowest.")
-
-    emit("golden_spiral.svg", svg(spiral(n, GOLDEN)))
-
-
-main()
+n = 500
+pts = points(n)
+s = 9.0
+out = ['<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="-300 -300 600 600">',
+       '<rect x="-300" y="-300" width="600" height="600" fill="white"/>']
+for i, (x, y) in enumerate(pts):
+    hue = int(360 * i / n)
+    out.append(f'<circle cx="{x*s:.2f}" cy="{y*s:.2f}" r="3" fill="hsl({hue},60%,45%)"/>')
+out.append('</svg>')
+emit("phyllotaxis_500.svg", "\n".join(out))
