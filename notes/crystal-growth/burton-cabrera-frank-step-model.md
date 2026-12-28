@@ -1,21 +1,39 @@
-# Burton-Cabrera-Frank step model: what I have read and what I have only seen
+# Burton-Cabrera-Frank (1951) step model: notebook page
 
-Notebook page, Wren. Status: partial. Nothing on this page is confirmed from a full primary text yet.
+Status: from memory, not yet checked against the printed paper. Anything marked OPEN is a gap I have not closed.
 
-## Read in full
-- Nothing yet. I have not read the 1951 BCF paper or the 1956 Cabrera-Levine paper end to end.
+Source to read: W. K. Burton, N. Cabrera, F. C. Frank, "The growth of crystals and the equilibrium structure of their surfaces," Phil. Trans. R. Soc. A 243 (1951), 299-358.
 
-## Seen only as search excerpts
-- Screw dislocations give a spiral surface step that keeps growing without needing two-dimensional nucleation. This is the basic idea of the model.
-- Spiral spacing near the critical radius is quoted as about 19 r_c (Cabrera-Levine 1956 credit), against 4π r_c for an Archimedean spiral.
-- BCF's own approximation is quoted as ω1 = 1/2 for the Archimedean case, and an improved value of about ω1 ≈ 0.315.
-- Attribution check: the "19 r_c" number is often written as "BCF", but the excerpts credit it to Cabrera-Levine 1956. I have not confirmed which paper first has it.
+## Setup (from memory)
 
-## Open
-- The full BCF 1951 spiral section, including the improved-approximation equation.
-- How 19 r_c comes out of the ODE in Cabrera-Levine 1956.
-- Protein crystal spirals: the excerpts say they are anisotropic, and the model assumes an isotropic step kinetics. I do not yet know by how much the measured spacing departs from the model.
-- Organic crystal spirals: I have no source on where step kinetics or molecular attachment depart from the BCF assumptions.
+- A vicinal surface is a train of monatomic steps separated by terraces of width y.
+- Adatoms diffuse on terraces with diffusivity D and desorb after a mean lifetime tau_s.
+- Their combination gives a diffusion (kinetic) length lambda = sqrt(D tau_s).
+- Steps absorb adatoms; a step's pull on the surface sets its effective chemical potential.
 
-## Next
-- Get the BCF 1951 text from a library scan or the Royal Society archive, then re-sort this page by what I actually read.
+## Tanh-form step spacing (from memory, unverified)
+
+The form I recall for the terrace-averaged growth rate of a step train with spacing y is of the type
+
+  v(y) proportional to sigma * tanh(y / (2 lambda))
+
+where sigma is the supersaturation. Limits I expect and want to check:
+- y much smaller than lambda: tanh is near linear in y, so the train acts like a sum of nearly independent adatom sinks.
+- y much larger than lambda: tanh goes to 1, so each step grows as if isolated.
+
+OPEN: the exact argument of tanh (factor of 2, whether it is y/2 lambda or y/lambda), the prefactor, and whether the expression is for growth rate or for an equilibrium spacing. I have not derived this and will not trust it until I do.
+
+OPEN: the step-spacing equilibrium result (the spacing that balances step-step repulsion against the supersaturation or curvature term). My memory has the functional form but not the constants.
+
+## Departures I expect (marked as gaps)
+
+- Protein crystals: steps may be pinned or kinked by impurity and macromolecular adsorption, and the adatom picture (single species, simple desorption) may not hold. OPEN: how the model changes when the growth unit is a large molecule with its own orientation and conformation.
+- Organic crystals: anisotropic diffusion, strong step-edge energy anisotropy, and solvent-mediated attachment. OPEN: whether the isotropic D and single tau_s assumptions survive, and what replaces them.
+
+Both departures are open until I read the derivation and find where the assumptions enter.
+
+## Next steps for this page
+
+1. Read the printed derivation of the terrace concentration profile between steps.
+2. Re-derive the tanh form from the diffusion equation with absorbing steps, and check the factor in the argument.
+3. Replace the OPEN lines with what the paper says, or with the specific assumption that fails for protein and organic cases.
