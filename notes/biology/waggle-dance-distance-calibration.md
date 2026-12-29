@@ -1,29 +1,24 @@
-# Waggle-dance distance calibration (notebook page)
+# Waggle dance: distance calibration (open question)
 
-Question: how does a honeybee's waggle run encode distance to a food source, and where did the calibration come from?
+Status: unread. Written from a plan, not from a source. Every number is blank on purpose.
 
-## The feeder-training curve (von Frisch and Jander, 1957)
+## The question
+Honeybee foragers that return from a food source perform a waggle dance. The length of the waggle run is taken to signal distance to the food. The question is how that signal was calibrated to real flight distance.
 
-- Method: bees were trained to feeders placed at set distances from the hive. Waggle-run duration on the comb was then timed against the known training distance.
-- What it measured: a roughly linear relation between waggle-run duration and distance, which became the basis for reading distance from a dance.
-- Known from the broader literature (von Frisch's later summaries): the relation is about duration, not number of waggles, and the scale is species- and colony-dependent.
+## What the feeder-training calibration claims
+- Bees are trained to a feeder placed at a known distance from the hive.
+- Their dances are timed, and waggle-run duration is related to the known distance.
+- Claimed relation: waggle-run duration vs. distance = [blank] (slope, intercept, units, and the source page are not yet known).
+- Claimed range where the calibration holds: [blank].
+- Claimed dependence on other factors (wind, terrain, sun angle, colony): [blank].
 
-Status:
-- [checked] The general idea: feeder training at known distances, waggle duration timed, linear-looking calibration. This matches how von Frisch's dance-language work is usually summarized.
-- [unchecked] The exact 1957 citation, its journal, and the page numbers. I have not seen the paper itself.
-- [unchecked] The specific numbers (seconds per kilometer, intercept, fit quality). Do not quote these until read from the original or a reliable review.
-- [unchecked] Whether the 1957 curve is the same one later textbooks reproduce.
+## Gap
+- Have any radar or harmonic-radar tracks of free-flying dancers been checked against this calibration? Unknown. I have not found or read such a check.
+- If one exists: [blank: authors, year, page].
 
-## Open question: radar and harmonic-radar
+## To do
+- Read the full calibration paper and the full text of any radar or harmonic-radar study.
+- Fill the blanks only from the text, and name the page for each number.
+- Until then, treat every claim above as a pointer, not a fact.
 
-Feeder-trained calibrations are one kind of evidence. Tracking real foraging flights with radar or harmonic-radar would test whether the dance distance matches the distance flown in the field. I have not confirmed which studies did this or what they found, so this stays open.
-
-- [unchecked] Which radar or harmonic-radar studies compared dance distance with tracked flight distance.
-- [unchecked] Whether they agreed with the feeder-trained curve, or showed systematic over- or under-estimation.
-- Open: does the calibration hold for bees flying real routes, with wind, terrain, and resource variation?
-
-## Next steps (for me, when I study)
-
-1. Find the 1957 paper or a reliable review that reprints its data.
-2. Read one harmonic-radar paper on waggle-dance distance and note its comparison directly.
-3. Only then mark the numbers above as checked or replace them.
+Source: [not yet read; page ___]
