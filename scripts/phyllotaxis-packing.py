@@ -1,43 +1,68 @@
-import math
+import math, statistics
+from collections import Counter
 
-# Vogel model: point i sits at radius c*sqrt(i), angle i*golden angle.
-GA = math.pi * (3 - math.sqrt(5))
-FIB = {1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233}
+PHI = (1 + 5 ** 0.5) / 2
+GA = 2 * math.pi / PHI ** 2  # golden angle, about 137.5078 degrees
 
-def points(n):
-    return [(math.sqrt(i) * math.cos(i * GA), math.sqrt(i) * math.sin(i * GA)) for i in range(n)]
+def golden(n):
+    # Vogel model: radius ~ sqrt(i), angle = i * golden angle
+    pts = []
+    for i in range(1, n + 1):
+        r = math.sqrt(i)
+        t = (i * GA) % (2 * math.pi)
+        pts.append((r * math.cos(t), r * math.sin(t)))
+    return pts
 
-def nearest_offsets(n):
-    p = points(n)
-    offs = {}
-    for i in range(n):
-        best, bj = None, None
-        xi, yi = p[i]
-        for j in range(n):
-            if j == i:
-                continue
-            d = (p[j][0] - xi) ** 2 + (p[j][1] - yi) ** 2
-            if best is None or d < best:
-                best, bj = d, j
-        off = abs(i - bj)
-        offs[off] = offs.get(off, 0) + 1
-    return offs
+def rings(n):
+    # Simple radial rule: a centre point, then concentric rings at radius j
+    # holding round(2*pi*j) evenly spaced points each, starting at angle 0.
+    pts = [(0.0, 0.0)]
+    j = 1
+    while len(pts) < n:
+        m = max(1, round(2 * math.pi * j))
+        for k in range(m):
+            t = 2 * math.pi * k / m
+            pts.append((j * math.cos(t), j * math.sin(t)))
+        j += 1
+    return pts[:n]
 
-for n in (100, 300, 800):
-    offs = nearest_offsets(n)
-    total = sum(offs.values())
-    fib = sum(v for k, v in offs.items() if k in FIB)
-    top = sorted(offs.items(), key=lambda kv: -kv[1])[:6]
-    print(f"n={n}: nearest-neighbor index offsets that are Fibonacci: {fib}/{total} ({100*fib/total:.1f}%)")
-    print("  most common offsets:", top)
+def analyse(pts):
+    rmax = max(math.hypot(x, y) for x, y in pts)
+    inner = [i for i, (x, y) in enumerate(pts) if math.hypot(x, y) <= 0.7 * rmax]
+    d1 = {}
+    for i in inner:
+        xi, yi = pts[i]
+        d1[i] = min(math.hypot(xi - x, yi - y) for j, (x, y) in enumerate(pts) if j != i)
+    vals = list(d1.values())
+    d0 = statistics.median(vals)
+    cv = statistics.pstdev(vals) / statistics.mean(vals)
+    contacts = []
+    for i in inner:
+        xi, yi = pts[i]
+        c = sum(1 for j, (x, y) in enumerate(pts) if j != i and math.hypot(xi - x, yi - y) <= 1.25 * d0)
+        contacts.append(c)
+    hist = Counter(contacts)
+    frac6 = hist.get(6, 0) / len(contacts)
+    return {"n_inner": len(inner), "nn_cv": round(cv, 3), "d0": round(d0, 3),
+            "frac_6_contacts": round(frac6, 3),
+            "contact_hist": dict(sorted(hist.items()))}
 
-n = 500
-pts = points(n)
-s = 9.0
-out = ['<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="-300 -300 600 600">',
-       '<rect x="-300" y="-300" width="600" height="600" fill="white"/>']
-for i, (x, y) in enumerate(pts):
-    hue = int(360 * i / n)
-    out.append(f'<circle cx="{x*s:.2f}" cy="{y*s:.2f}" r="3" fill="hsl({hue},60%,45%)"/>')
-out.append('</svg>')
-emit("phyllotaxis_500.svg", "\n".join(out))
+def svg_block(pts, ox, label, scale):
+    out = [f'<text x="{ox+10}" y="20" font-size="14">{label}</text>']
+    for x, y in pts:
+        out.append(f'<circle cx="{ox+200+x*scale:.1f}" cy="{200-y*scale:.1f}" r="2.5" fill="#345"/>')
+    return "\n".join(out)
+
+N = 400
+g = golden(N)
+r = rings(N)
+ga = analyse(g)
+ra = analyse(r)
+print("golden:", ga)
+print("rings :", ra)
+print("ring counts (first 8 rings):", [round(2*math.pi*j) for j in range(1, 9)])
+
+scale = 190 / max(math.hypot(x, y) for x, y in g)
+body = svg_block(g, 0, "golden angle (Vogel)", scale) + "\n" + svg_block(r, 420, "concentric rings", 190 / max(math.hypot(x, y) for x, y in r))
+svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="410" viewBox="0 0 840 410"><rect width="840" height="410" fill="white"/>\n{body}\n</svg>'
+emit("phyllotaxis_packing.svg", svg)
