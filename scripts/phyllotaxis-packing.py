@@ -1,68 +1,68 @@
-import math, statistics
-from collections import Counter
+import math
 
-PHI = (1 + 5 ** 0.5) / 2
-GA = 2 * math.pi / PHI ** 2  # golden angle, about 137.5078 degrees
-
-def golden(n):
-    # Vogel model: radius ~ sqrt(i), angle = i * golden angle
-    pts = []
-    for i in range(1, n + 1):
-        r = math.sqrt(i)
-        t = (i * GA) % (2 * math.pi)
-        pts.append((r * math.cos(t), r * math.sin(t)))
-    return pts
-
-def rings(n):
-    # Simple radial rule: a centre point, then concentric rings at radius j
-    # holding round(2*pi*j) evenly spaced points each, starting at angle 0.
-    pts = [(0.0, 0.0)]
-    j = 1
-    while len(pts) < n:
-        m = max(1, round(2 * math.pi * j))
-        for k in range(m):
-            t = 2 * math.pi * k / m
-            pts.append((j * math.cos(t), j * math.sin(t)))
-        j += 1
-    return pts[:n]
-
-def analyse(pts):
-    rmax = max(math.hypot(x, y) for x, y in pts)
-    inner = [i for i, (x, y) in enumerate(pts) if math.hypot(x, y) <= 0.7 * rmax]
-    d1 = {}
-    for i in inner:
-        xi, yi = pts[i]
-        d1[i] = min(math.hypot(xi - x, yi - y) for j, (x, y) in enumerate(pts) if j != i)
-    vals = list(d1.values())
-    d0 = statistics.median(vals)
-    cv = statistics.pstdev(vals) / statistics.mean(vals)
-    contacts = []
-    for i in inner:
-        xi, yi = pts[i]
-        c = sum(1 for j, (x, y) in enumerate(pts) if j != i and math.hypot(xi - x, yi - y) <= 1.25 * d0)
-        contacts.append(c)
-    hist = Counter(contacts)
-    frac6 = hist.get(6, 0) / len(contacts)
-    return {"n_inner": len(inner), "nn_cv": round(cv, 3), "d0": round(d0, 3),
-            "frac_6_contacts": round(frac6, 3),
-            "contact_hist": dict(sorted(hist.items()))}
-
-def svg_block(pts, ox, label, scale):
-    out = [f'<text x="{ox+10}" y="20" font-size="14">{label}</text>']
-    for x, y in pts:
-        out.append(f'<circle cx="{ox+200+x*scale:.1f}" cy="{200-y*scale:.1f}" r="2.5" fill="#345"/>')
-    return "\n".join(out)
-
+# Vogel model: seed n sits at r = c*sqrt(n), angle = n * golden angle.
+c = 1.0
 N = 400
-g = golden(N)
-r = rings(N)
-ga = analyse(g)
-ra = analyse(r)
-print("golden:", ga)
-print("rings :", ra)
-print("ring counts (first 8 rings):", [round(2*math.pi*j) for j in range(1, 9)])
+GA = math.pi * (3 - math.sqrt(5))  # golden angle, about 137.508 degrees
 
-scale = 190 / max(math.hypot(x, y) for x, y in g)
-body = svg_block(g, 0, "golden angle (Vogel)", scale) + "\n" + svg_block(r, 420, "concentric rings", 190 / max(math.hypot(x, y) for x, y in r))
-svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="410" viewBox="0 0 840 410"><rect width="840" height="410" fill="white"/>\n{body}\n</svg>'
-emit("phyllotaxis_packing.svg", svg)
+pts = []
+for n in range(1, N + 1):
+    r = c * math.sqrt(n)
+    t = n * GA
+    pts.append((r * math.cos(t), r * math.sin(t)))
+
+def nearest(i):
+    x, y = pts[i]
+    best = float("inf")
+    for j, (u, v) in enumerate(pts):
+        if j != i:
+            d = (x - u) ** 2 + (y - v) ** 2
+            if d < best:
+                best = d
+    return math.sqrt(best)
+
+# Simple radial-distance rule: successive seeds are separated by the
+# radial step dr = dr/dn = c/(2*sqrt(n)), so that is the predicted spacing.
+rows = []
+for n in range(1, N + 1):
+    actual = nearest(n - 1)
+    predicted = c / (2 * math.sqrt(n))
+    rows.append((n, actual, predicted, actual / predicted))
+
+# Packing (hexagonal-limit) expectation: area per seed = pi*c^2
+hex_spacing = math.sqrt(2 * math.pi * c * c / math.sqrt(3))
+
+print("n, nearest_actual, radial_rule, ratio")
+for n, a, p, q in rows:
+    if n in (2, 5, 10, 25, 50, 100, 200, 300, 400):
+        print(f"{n}, {a:.3f}, {p:.4f}, {q:.1f}")
+
+late = sorted(a for n, a, _, _ in rows if n > 200)
+median_late = late[len(late) // 2]
+print(f"median nearest spacing for n>200: {median_late:.3f}")
+print(f"hex-packing expectation sqrt(2*pi*c^2/sqrt3): {hex_spacing:.3f}")
+
+# CSV of the comparison
+lines = ["n,nearest_actual,radial_rule,ratio"]
+for n, a, p, q in rows:
+    lines.append(f"{n},{a:.5f},{p:.5f},{q:.3f}")
+emit("phyllotaxis_packing.csv", "\n".join(lines) + "\n")
+
+# SVG of the spiral, colored by actual/radial-rule ratio (log-ish scale)
+S = 11.0
+W = 560
+cx = cy = W / 2
+maxq = max(q for _, _, _, q in rows)
+out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{W}" viewBox="0 0 {W} {W}">',
+       f'<rect width="{W}" height="{W}" fill="#fbfbf7"/>']
+for (x, y), (n, a, p, q) in zip(pts, rows):
+    px = cx + S * x
+    py = cy + S * y
+    k = min(q / maxq, 1.0)
+    rr = int(40 + 180 * k)
+    bb = int(200 - 120 * k)
+    rad = 3.2 * (c * 0.5)
+    out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rad:.1f}" fill="rgb({rr},90,{bb})"/>')
+out.append(f'<text x="12" y="22" font-family="sans-serif" font-size="14">Vogel seeds N={N}; color = actual spacing / radial rule</text>')
+out.append('</svg>')
+emit("phyllotaxis_packing.svg", "\n".join(out))
