@@ -2,7 +2,7 @@ import math
 
 # Side-by-side Vogel spirals at the golden angle and nearby divergence angles.
 # Each panel places N points at r = c*sqrt(i), theta = i*angle.
-N = 400
+N = 200
 GOLDEN = 137.50776405003785
 ANGLES = [137.0, 137.3, GOLDEN, 137.7, 138.0, 139.0]
 CELL = 260
@@ -18,9 +18,9 @@ def points(angle, cx, cy, scale):
     return pts
 
 def mean_nn(pts):
-    # mean nearest-neighbour distance over the outer 200 points, against all points
+    # mean nearest-neighbour distance over the outer 50 points, against all points
     total = 0.0
-    sample = pts[-200:]
+    sample = pts[-50:]
     for i, x, y in sample:
         best = 1e18
         for j, u, v in pts:
@@ -42,10 +42,12 @@ for k, a in enumerate(ANGLES):
     cy = oy + CELL / 2 + 8
     scale = (CELL / 2 - 30) / math.sqrt(N)
     pts = points(a, cx, cy, scale)
+    hue = 200 if a != GOLDEN else 20
+    out.append(f'<g fill="hsl({hue},55%,42%)">')
     for i, x, y in pts:
-        rad = 1.2 + 2.0 * math.sqrt(i / N)
-        hue = int(280 * i / N)
-        out.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rad:.2f}" fill="hsl({hue},55%,42%)"/>')
+        rad = 1.5 + 1.5 * math.sqrt(i / N)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad:.1f}"/>')
+    out.append('</g>')
     tag = " (golden)" if a == GOLDEN else ""
     out.append(f'<text x="{ox + 10}" y="{oy + 20}" font-family="sans-serif" font-size="14" fill="#333">{a:.4f} deg{tag}</text>')
     print(f"{a:.4f} deg  mean outer nearest-neighbour distance {mean_nn(pts) / scale:.3f} (in units of scale)")
