@@ -1,70 +1,61 @@
 import math
 from collections import Counter
 
-# Sunflower (Vogel) packing: floret i sits at radius sqrt(i), angle i * golden angle.
-# For each floret, its 6 nearest neighbors are contacts; the index gap |j - i| of a
-# contact is the parastichy number of the spiral family that contact lies on.
-# Compare the two most common gaps with a heuristic prediction: the consecutive
-# Fibonacci pair (F_k, F_k+1) that brackets sqrt(n).
+# Vogel (sunflower) model: seed k at radius sqrt(k), angle k*a.
+# Compare the exact golden angle with slightly detuned angles, and count
+# how often the local nearest-neighbor index offsets are Fibonacci numbers
+# (the simple parastichy count). Interior seeds only, to avoid the rim.
 
-G = math.pi * (3 - math.sqrt(5))
-FIBS = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377]
-
-
-def pts(n):
-    return [(math.sqrt(i) * math.cos(i * G), math.sqrt(i) * math.sin(i * G)) for i in range(n)]
+GOLD = math.pi * (3 - math.sqrt(5))
+FIB = {1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144}
+WIN = 150
+RMAX = 0.6   # use seeds with radius below 0.6 of the outer radius
+RMIN = 0.1   # skip the crowded center
 
 
-def contact_gaps(n, k=6):
-    P = pts(n)
-    hist = Counter()
-    for i, (x, y) in enumerate(P):
-        near = sorted(((x - u) ** 2 + (y - v) ** 2, j) for j, (u, v) in enumerate(P) if j != i)[:k]
-        for _, j in near:
-            hist[abs(j - i)] += 1
-    return hist
+def seeds(n, angle):
+    return [(math.sqrt(k) * math.cos(k * angle), math.sqrt(k) * math.sin(k * angle))
+            for k in range(n + 1)]
 
 
-def predicted(n):
-    r = math.sqrt(n)
-    for a, b in zip(FIBS, FIBS[1:]):
-        if a <= r < b:
-            return (a, b)
-    return None
+def neighbor_offsets(n, angle):
+    P = seeds(n, angle)
+    R = math.sqrt(n)
+    offs = []
+    for k in range(1, n + 1):
+        if k < RMIN * n or math.sqrt(k) > RMAX * R:
+            continue
+        xk, yk = P[k]
+        cand = []
+        for j in range(max(0, k - WIN), min(n, k + WIN) + 1):
+            if j != k:
+                d = (P[j][0] - xk) ** 2 + (P[j][1] - yk) ** 2
+                cand.append((d, abs(j - k)))
+        cand.sort()
+        offs.extend(o for _, o in cand[:6])
+    return offs
 
 
-def svg(n):
-    P = pts(n)
-    R = max(math.hypot(x, y) for x, y in P) + 1
-    body = "".join(
-        '<circle cx="%.3f" cy="%.3f" r="0.42"/>' % (x, -y) for x, y in P
-    )
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.2f %.2f %.2f %.2f" '
-            'width="600" height="600"><g fill="#8aa" stroke="#222" stroke-width="0.05">%s</g></svg>'
-            % (-R, -R, 2 * R, 2 * R, body))
+def summarize(n, eps):
+    angle = GOLD * (1 + eps)
+    offs = neighbor_offsets(n, angle)
+    c = Counter(offs)
+    top = [m for m, _ in c.most_common(2)]
+    share = sum(1 for o in offs if o in FIB) / len(offs)
+    return top, share, len(offs)
 
 
-lines = []
-try:
-    while True:
-        lines.append(input())
-except EOFError:
-    pass
+rows = ["n,eps,top1,top2,fib_share,samples"]
+print("n     eps       top offsets   fib_share  samples")
+for n in (300, 600, 900):
+    for eps in (0.0, 1e-4, 1e-3, 1e-2, 5e-2):
+        top, share, m = summarize(n, eps)
+        t1 = top[0] if len(top) > 0 else -1
+        t2 = top[1] if len(top) > 1 else -1
+        print(f"{n:<5} {eps:<9g} {t1:>4} {t2:<6} {share:>10.3f} {m:>8}")
+        rows.append(f"{n},{eps},{t1},{t2},{share:.4f},{m}")
 
-ns = []
-for line in lines:
-    for tok in line.replace(",", " ").split():
-        if tok.isdigit():
-            ns.append(int(tok))
-
-for n in ns[:6]:
-    if n < 8 or n > 400:
-        print("n=%d skipped (use 8..400)" % n)
-        continue
-    hist = contact_gaps(n)
-    top = sorted(g for g, _ in hist.most_common(2))
-    pred = predicted(n)
-    match = "match" if pred and tuple(top) == pred else "differs"
-    print("n=%d observed=%s predicted=%s %s" % (n, top, pred, match))
-    if n in (34, 55, 89):
-        emit("floret_%d.svg" % n, svg(n))
+print()
+print("Reading: at eps=0 the offsets should sit on Fibonacci pairs;")
+print("the fib_share drop shows where the spiral pattern breaks.")
+emit("vogel_parastichy.csv", "\n".join(rows) + "\n")
