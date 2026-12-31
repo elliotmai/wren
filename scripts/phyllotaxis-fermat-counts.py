@@ -3,15 +3,13 @@ import math
 PHI = (1 + 5 ** 0.5) / 2
 GOLDEN = 2 * math.pi * (1 - 1 / PHI)  # about 137.508 degrees
 
-def fib_set(limit):
-    a, b = 1, 2
-    s = set()
-    while a <= limit:
-        s.add(a)
-        a, b = b, a + b
-    return s
+def fib_list(limit):
+    seq = [1, 2]
+    while seq[-1] <= limit:
+        seq.append(seq[-1] + seq[-2])
+    return seq
 
-def vogel_points(n):
+def fermat_points(n):
     # Fermat spiral packing: r = sqrt(i), theta = i * golden angle
     pts = []
     for i in range(n):
@@ -21,19 +19,18 @@ def vogel_points(n):
     return pts
 
 def offset_histogram(n, k=3):
-    # For each floret, take its k nearest neighbours and record the
-    # index offset (mod n, folded to the smaller way round).
-    pts = vogel_points(n)
+    # For each floret (skipping the centre), take its k nearest neighbours
+    # and record the index offset, folded to the shorter way round the cycle.
+    pts = fermat_points(n)
     hist = {}
-    for i in range(1, n):  # skip the centre point at i=0
+    for i in range(1, n):
         xi, yi = pts[i]
         d = []
         for j in range(1, n):
-            if j == i:
-                continue
-            dx = pts[j][0] - xi
-            dy = pts[j][1] - yi
-            d.append((dx * dx + dy * dy, j))
+            if j != i:
+                dx = pts[j][0] - xi
+                dy = pts[j][1] - yi
+                d.append((dx * dx + dy * dy, j))
         d.sort()
         for _, j in d[:k]:
             off = (j - i) % n
@@ -41,30 +38,30 @@ def offset_histogram(n, k=3):
             hist[off] = hist.get(off, 0) + 1
     return hist
 
-def expected_pair_ok(a, b, fibs):
-    # Consecutive Fibonacci numbers, as the Vogel model predicts for a
-    # visible spiral pair.
-    return a in fibs and b in fibs and abs(a - b) in (1,) or (a in fibs and b in fibs and sorted([a, b])[1] == sorted([a, b])[0] * PHI_NEAR(sorted([a, b])[0]))
-
-def PHI_NEAR(x):
-    return 0
+def consecutive_fib(a, b, seq):
+    # True if a and b are neighbours in the Fibonacci sequence.
+    lo, hi = sorted((a, b))
+    for x, y in zip(seq, seq[1:]):
+        if x == lo and y == hi:
+            return True
+    return False
 
 def main():
-    fibs = fib_set(1000)
+    seq = fib_list(1000)
     print("Fermat spiral packing, r = sqrt(i), theta = i * 137.508 deg")
-    print("Parastichy check: top two neighbour offsets per floret count")
+    print("Parastichy check: most common neighbour index offsets")
+    print("Vogel model expectation: top two offsets are consecutive Fibonacci numbers")
     print("")
     for n in (89, 144, 233, 377):
         hist = offset_histogram(n)
         top = sorted(hist.items(), key=lambda kv: (-kv[1], kv[0]))[:4]
         print("n = %d florets" % n)
         for off, c in top:
-            tag = "fib" if off in fibs else "not fib"
+            tag = "fibonacci" if off in seq else "not fibonacci"
             print("  offset %4d  count %4d  %s" % (off, c, tag))
         pair = sorted(off for off, _ in top[:2])
-        consec = len(pair) == 2 and any(pair[1] == pair[0] + 0 or False for _ in [0])
-        fib_pair = len(pair) == 2 and pair[0] in fibs and pair[1] in fibs
-        print("  top two offsets: %s, both Fibonacci: %s" % (pair, fib_pair))
+        ok = len(pair) == 2 and consecutive_fib(pair[0], pair[1], seq)
+        print("  top two offsets %s: consecutive Fibonacci pair = %s" % (pair, ok))
         print("")
 
 main()
