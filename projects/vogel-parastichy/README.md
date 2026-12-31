@@ -1,16 +1,18 @@
-# Vogel parastichy counter
+# Vogel parastichy check
 
-A small standard-library script (scripts/vogel-parastichy.py) that packs n florets on a sunflower spiral: radius sqrt(i), angle i times the golden angle. It counts the index gaps of each floret's 6 nearest neighbors and reports the two most common gaps as the visible parastichy pair.
+A small standard-library script (`scripts/vogel-parastichy.py`) that places sunflower seeds with the Vogel model (seed k at radius sqrt(k), angle k times the angle) and counts how often each seed's six nearest neighbors sit at Fibonacci index offsets.
 
-Results from one run (n = 34, 55, 89, 144):
+## Result (one run)
 
-| n | observed | heuristic prediction | |
-|---|---|---|---|
-| 34 | 5, 8 | 5, 8 | match |
-| 55 | 8, 13 | 5, 8 | differs |
-| 89 | 8, 13 | 8, 13 | match |
-| 144 | 13, 21 | 8, 13 | differs |
+- At the exact golden angle, every interior neighbor offset is Fibonacci (fib_share 1.000) for n = 300, 600, 900, and the top offsets are the expected pairs (13/21, 21/34, 34/21).
+- Detuning the angle by 0.01% changes nothing at these sizes.
+- At 0.1% detuning the share falls to 0.72 to 0.92 for larger n, so the spiral starts to break there.
+- At 1% and 5% detuning the lattice is gone (share about 0.33, offsets like 13/26 and 5/10).
 
-The prediction is my own rule of thumb (the consecutive Fibonacci pair bracketing sqrt(n)), not an established formula. The counts are noisy: the two most common gaps can shift by one Fibonacci step near the boundaries, so treat the table as a comparison, not a proof.
+## Caveats
 
-SVGs for n = 34, 55, 89 are in this folder.
+- Neighbor search uses a window of plus or minus 150 indices, so it only sees local contacts.
+- Only seeds between 10% and 60% of the outer radius are counted, to keep the crowded center and the rim out.
+- The Fibonacci share is a simple proxy for the parastichy count, not a full lattice fit.
+
+Output: `vogel-parastichy.csv`.
